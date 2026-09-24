@@ -1,84 +1,104 @@
 # Marketing A/B Testing — Incremental Lift Analysis
 
-## Project Overview
+## Business question
 
-This project analyzes a marketing A/B test comparing users exposed to ads against a control group exposed to PSA messages. The goal is to evaluate whether the advertising campaign generated a statistically significant and business-relevant incremental lift in conversions.
+Did users exposed to ads convert at a higher rate than users exposed to the PSA control condition, and what is the estimated incremental conversion lift under the dataset's published experiment framing?
 
-This case study focuses on experimentation, conversion rate analysis, statistical significance, incremental impact estimation, and business interpretation for Growth and Marketing Analytics.
+This is a portfolio analysis for Growth and Marketing Analytics. It estimates conversion-rate lift and provides decision inputs for a later media-economics review; it is not a report of an owned campaign.
 
-## Business Question
+## Dataset provenance and experiment context
 
-Did the ad campaign generate incremental conversions compared to the PSA control group?
+The analysis uses **Marketing A/B Testing** by **Favio Vázquez**, published on Kaggle under a **CC0** license:
 
-## Dataset
+- Canonical source: [Kaggle — Marketing A/B Testing](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing)
+- File used: `data/raw/marketing_AB.csv`
+- Row count: 588,101 user-level records
+- Raw SHA-256 of the file in this repository: `BA82864B7D9979F4A6E9CC2BB8F8CBAD125323030D47DC10F1EBFD7DA3C04BCB`
+- Line-ending-normalized SHA-256: `DE6CE8DEF1A6559E9E5AB364FCE07CFE2E84F02DD407C3586EEA55743C7E17F2`
 
-The dataset contains user-level records from a marketing experiment, including:
+The publisher describes the data as a randomized advertising-versus-PSA experiment. The repository does **not** independently verify the assignment protocol, campaign dates, media platform, targeting rules, budget, or experiment operations. The normalized checksum is recorded because an earlier local copy used LF line endings; the committed baseline used for this sprint uses CRLF line endings.
 
-- User ID
-- Test group
-- Conversion status
-- Total ads seen
-- Most active ad day
-- Most active ad hour
+## Key finding
 
-The treatment group consists of users exposed to ads, while the control group consists of users exposed to PSA messages.
+In the prepared snapshot, the ad group conversion rate is approximately **2.55%** versus **1.79%** for PSA. The absolute difference is approximately **0.77 percentage points**, with an estimated **4,343 incremental conversions** calculated by applying the PSA rate to the ad-group audience. The estimate is conditional on the dataset publisher's experiment framing and should not be read as verified campaign attribution.
 
-## Methodology
+## Methods
 
-The analysis followed these steps:
+- user-level data-quality checks and row-grain validation;
+- conversion rate by test group;
+- absolute and relative lift;
+- one-sided two-proportion z-test;
+- 95% confidence interval for the difference in rates;
+- baseline conversion estimate and incremental conversion calculation;
+- explicitly hypothetical financial scenarios using assumed revenue per conversion and gross margin.
 
-1. Dataset import and initial inspection
-2. Data quality checks
-3. Conversion rate analysis by test group
-4. Absolute and relative lift calculation
-5. Two-proportion z-test
-6. Confidence interval estimation
-7. Incremental conversion analysis
-8. Scenario analysis for potential business impact
-9. Executive visualizations
+## Quick start (local)
 
-## Key Findings
+From the repository root:
 
-- Ad group conversion rate: 2.55%
-- PSA group conversion rate: 1.79%
-- Absolute lift: 0.77 percentage points
-- Relative lift: 43.1%
-- Estimated incremental conversions: approximately 4,343
-- The difference was statistically significant based on a two-proportion z-test
-- The 95% confidence interval for the absolute lift remained entirely above zero
+```bash
+python --version
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\python -m pip install -r requirements.txt
+# macOS/Linux
+# .venv/bin/python -m pip install -r requirements.txt
+```
 
-## Business Interpretation
+Open `notebooks/Marketing_A_B_testing_analysis.ipynb` in Jupyter, VS Code or another notebook runner and execute all cells from the repository root. The notebook discovers `data/raw/` and writes charts to `outputs/charts/` without requiring a personal Drive path. The requirements were tested with Python 3.14.6.
 
-The campaign showed a positive and statistically significant incremental effect on conversion. Users exposed to ads converted at a higher rate than users in the PSA control group.
+### Optional Colab route
 
-However, the campaign should not receive credit for all observed conversions in the ad group. Using the PSA group as a baseline, the analysis estimates that approximately 4,343 conversions were incremental.
+Upload or clone this repository in Colab, set the notebook working directory to the repository root, and run the same cells. Google Drive mounting is optional and is not required by the notebook.
 
-Since the dataset does not include campaign cost, revenue, margin, or customer lifetime value, the final decision to scale the campaign would require additional financial analysis.
+## Primary artifacts
 
-## Tools Used
+**Main report:** [Marketing A/B Testing — Incremental Lift Analysis (PDF)](pdfs/MARKETING%20AB%20TESTING%20-%20INCREMENTAL%20LIFT%20ANALYSIS.pdf)
 
-- Python
-- pandas
-- numpy
-- matplotlib
-- statsmodels
-- Google Colab
+**Lead visuals:**
 
-## Project Structure
+![Conversion rate by test group](outputs/charts/conversion_rate_by_test_group.png)
+
+![Observed, expected and estimated incremental conversions](outputs/charts/observed_expected_incremental_conversions.png)
+
+All five charts are generated by the notebook using the canonical filenames listed in the repository tree below.
+
+## What this case does not prove
+
+This case does not prove:
+
+- actual campaign cost or media spend;
+- actual revenue, average order value, margin or contribution profit;
+- customer lifetime value (LTV);
+- actual ROI or a verified scale decision;
+- media-platform ownership, targeting ownership or budget ownership;
+- campaign execution, trafficking, optimization or operational ownership.
+
+The financial charts are hypothetical scenarios only. Estimated incremental conversions are an analytical estimate, not observed financial impact.
+
+## Repository tree
 
 ```text
 marketing-ab-testing-incremental-lift/
-│
 ├── data/
+│   ├── README.md
 │   └── raw/
 │       └── marketing_AB.csv
-│
 ├── notebooks/
 │   └── Marketing_A_B_testing_analysis.ipynb
-│
 ├── outputs/
 │   └── charts/
-│
+│       ├── conversion_rate_by_test_group.png
+│       ├── observed_expected_incremental_conversions.png
+│       ├── incremental_revenue_scenario.png
+│       ├── break_even_campaign_cost.png
+│       └── maximum_incremental_cpa.png
+├── pdfs/
+│   └── MARKETING AB TESTING - INCREMENTAL LIFT ANALYSIS.pdf
 ├── README.md
 └── requirements.txt
 ```
+
+## Tools
+
+Python, pandas, NumPy, Matplotlib and statsmodels.
